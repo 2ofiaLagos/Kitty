@@ -1,16 +1,26 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
+
 import { useEffect } from "react";
 import Layout from "./components/Layout";
+
 import Home from "./pages/Home";
 import Team from "./pages/Team";
 import Portfolio from "./pages/Portfolio";
 import Skills from "./pages/Skills";
 import Contact from "./pages/Contact";
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+
+import { AuthProvider } from "./auth/AuthProvider";
 import "./index.css";
 
 function App() {
+
   useEffect(() => {
-    // 🐾 Crear cursor principal si no existe
     let cursor = document.querySelector(".custom-cursor");
     if (!cursor) {
       cursor = document.createElement("div");
@@ -18,78 +28,44 @@ function App() {
       document.body.appendChild(cursor);
     }
 
-    // Ocultar cursor nativo
     document.body.style.cursor = "none";
 
-    let lastTrailTime = 0;
-
-    // 🌸 Movimiento + huellitas
     const moveCursor = (e) => {
       cursor.style.left = `${e.clientX}px`;
       cursor.style.top = `${e.clientY}px`;
-
-      const now = Date.now();
-      // 🌸 Crear huellitas un poco más seguidas (cada 45 ms)
-      if (now - lastTrailTime > 45) {
-        const trail = document.createElement("div");
-        trail.className = "paw-trail";
-        trail.style.left = `${e.clientX}px`;
-        trail.style.top = `${e.clientY}px`;
-        trail.style.setProperty("--angle", `${Math.random() * 60 - 30}deg`);
-        document.body.appendChild(trail);
-
-        setTimeout(() => trail.remove(), 1500);
-        lastTrailTime = now;
-      }
-    };
-
-    // 💗 Onda brillante al hacer clic
-    const clickEffect = (e) => {
-      const explosion = document.createElement("div");
-      explosion.className = "click-explosion";
-      explosion.style.left = `${e.clientX}px`;
-      explosion.style.top = `${e.clientY}px`;
-      document.body.appendChild(explosion);
-      setTimeout(() => explosion.remove(), 800);
     };
 
     document.addEventListener("mousemove", moveCursor);
-    document.addEventListener("click", clickEffect);
 
-    // Limpieza
     return () => {
       document.removeEventListener("mousemove", moveCursor);
-      document.removeEventListener("click", clickEffect);
     };
   }, []);
 
   return (
-    <Router basename="/Proyecto-Final-U3">
-      <Layout>
+    <AuthProvider>
+      <BrowserRouter basename="/Proyecto-Final-U3">
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/nosotras" element={<Team />} />
-          <Route path="/portfolio" element={<Portfolio />} />
-          <Route path="/portafolio" element={<Portfolio />} />
-          <Route path="/habilidades" element={<Skills />} />
-          <Route path="/contacto" element={<Contact />} />
+
+          {/* LOGIN SIN NAVBAR */}
+          <Route path="/login" element={<Login />} />
+
+          {/* TODAS LAS DEMÁS RUTAS TIENEN NAVBAR */}
+          <Route element={<Layout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/nosotras" element={<Team />} />
+            <Route path="/portfolio" element={<Portfolio />} />
+            <Route path="/habilidades" element={<Skills />} />
+            <Route path="/contacto" element={<Contact />} />
+
+            {/* DASHBOARD AQUÍ */}
+            <Route path="/dashboard" element={<Dashboard />} />
+          </Route>
+
         </Routes>
-      </Layout>
-    </Router>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
 export default App;
-
-
-
-
-
-
-
-
-
-
-
-
-
