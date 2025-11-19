@@ -1,9 +1,14 @@
+// src/components/Layout.jsx
 import { useState } from "react";
-import { Link, useLocation, Outlet } from "react-router-dom";
+import { Link, useLocation, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthProvider";
 
 const Layout = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const { user, logout } = useAuth(); // ⬅️ CONECTADO A FIREBASE AUTH
 
   const navigation = [
     { name: "Inicio", href: "/" },
@@ -16,14 +21,20 @@ const Layout = () => {
 
   const isActive = (path) => location.pathname === path;
 
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
+
   return (
     <div className="min-h-screen bg-pink-50 transition-colors duration-500">
+
       {/* NAVBAR */}
       <header className="bg-white shadow-md sticky top-0 z-50">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
 
-            {/* Logo */}
+            {/* LOGO */}
             <div className="flex items-center">
               <Link to="/" className="flex items-center space-x-2">
                 <div className="w-8 h-8 bg-gradient-to-r from-pink-400 to-rose-400 rounded-lg flex items-center justify-center">
@@ -35,7 +46,7 @@ const Layout = () => {
               </Link>
             </div>
 
-            {/* Desktop Menu */}
+            {/* MENÚ DESKTOP */}
             <div className="hidden md:flex items-center space-x-8">
               {navigation.map((item) => (
                 <Link
@@ -51,15 +62,25 @@ const Layout = () => {
                 </Link>
               ))}
 
-              <Link
-                to="/login"
-                className="px-4 py-2 bg-pink-500 text-white rounded-lg shadow hover:bg-pink-600"
-              >
-                Iniciar sesión
-              </Link>
+              {/* 🔐 BOTÓN DINÁMICO */}
+              {user ? (
+                <button
+                  onClick={handleLogout}
+                  className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400"
+                >
+                  Cerrar sesión
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  className="px-4 py-2 bg-pink-500 text-white rounded-lg shadow hover:bg-pink-600"
+                >
+                  Iniciar sesión
+                </Link>
+              )}
             </div>
 
-            {/* Mobile Button */}
+            {/* BOTÓN MOBILE */}
             <div className="md:hidden flex items-center">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -76,6 +97,7 @@ const Layout = () => {
             </div>
           </div>
 
+          {/* MENÚ MOBILE */}
           {isMenuOpen && (
             <div className="md:hidden bg-white border-t px-2 pt-2 pb-3 space-y-1">
               {navigation.map((item) => (
@@ -93,19 +115,32 @@ const Layout = () => {
                 </Link>
               ))}
 
-              <Link
-                to="/login"
-                onClick={() => setIsMenuOpen(false)}
-                className="block px-3 py-2 text-center bg-pink-500 text-white rounded-md"
-              >
-                Iniciar sesión
-              </Link>
+              {/* 🔐 MOBILE */}
+              {user ? (
+                <button
+                  onClick={() => {
+                    handleLogout();
+                    setIsMenuOpen(false);
+                  }}
+                  className="block px-3 py-2 text-center bg-gray-300 text-gray-700 rounded-md"
+                >
+                  Cerrar sesión
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block px-3 py-2 text-center bg-pink-500 text-white rounded-md"
+                >
+                  Iniciar sesión
+                </Link>
+              )}
             </div>
           )}
         </nav>
       </header>
 
-      {/* AQUÍ SE PINTA CADA PÁGINA */}
+      {/* CONTENIDO */}
       <main className="flex-1">
         <Outlet />
       </main>
@@ -116,6 +151,7 @@ const Layout = () => {
           © 2025 Kitty Code 🐾 | Todos los derechos reservados.
         </p>
       </footer>
+
     </div>
   );
 };

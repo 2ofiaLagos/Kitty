@@ -17,6 +17,7 @@ export default function Navbar() {
   return (
     <header className="bg-white/90 backdrop-blur border-b sticky top-0 z-20">
       <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+        
         {/* Branding */}
         <Link to="/cursos" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-xs font-bold">
@@ -45,9 +46,7 @@ export default function Navbar() {
             <>
               <Link
                 to="/dashboard"
-                className={`text-sm hover:text-indigo-600 ${isActive(
-                  "/dashboard"
-                )}`}
+                className={`text-sm hover:text-indigo-600 ${isActive("/dashboard")}`}
               >
                 Dashboard
               </Link>
@@ -60,7 +59,7 @@ export default function Navbar() {
             </>
           )}
 
-          {/* Auth actions */}
+          {/* 🔐 Botón dependiendo del login */}
           {user ? (
             <div className="flex items-center gap-3">
               <span className="hidden sm:inline text-xs text-gray-500 max-w-[180px] truncate">
@@ -86,3 +85,4 @@ export default function Navbar() {
     </header>
   );
 }
+

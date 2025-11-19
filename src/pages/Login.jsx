@@ -4,15 +4,16 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 
 export default function Login() {
-  const { login, register, resetPassword, loginWithGoogle } = useAuth();
+  const { login, register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
-  const [mode, setMode] = useState("login");
+  const [mode, setMode] = useState("admin"); // modo visual
   const [form, setForm] = useState({
     displayName: "",
     email: "",
     password: "",
   });
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -27,35 +28,17 @@ export default function Login() {
     setSubmitting(true);
 
     try {
-      if (mode === "login") {
-        await login({ email: form.email, password: form.password });
-        navigate("/dashboard");
-      } else if (mode === "register") {
-        await register({
-          email: form.email,
-          password: form.password,
-          displayName: form.displayName,
-        });
-        navigate("/dashboard");
-      } else if (mode === "reset") {
-        await resetPassword(form.email);
-        alert("Se ha enviado un correo para restablecer tu contraseña.");
-      }
+      // ⚠️ De momento TODOS los modos hacen login normal
+      await login({ email: form.email, password: form.password });
+
+      navigate("/dashboard");
     } catch (err) {
       console.error(err);
-      let msg = "Ocurrió un error. Verifica tus datos.";
 
-      if (err.code === "auth/user-not-found") {
-        msg = "No existe una cuenta con ese correo.";
-      } else if (err.code === "auth/wrong-password") {
-        msg = "Contraseña incorrecta.";
-      } else if (err.code === "auth/email-already-in-use") {
-        msg = "Este correo ya está registrado.";
-      } else if (err.code === "auth/invalid-email") {
-        msg = "El correo no es válido.";
-      } else if (err.code === "auth/weak-password") {
-        msg = "La contraseña es demasiado débil.";
-      }
+      let msg = "Ocurrió un error. Verifica tus datos.";
+      if (err.code === "auth/user-not-found") msg = "No existe una cuenta con ese correo.";
+      else if (err.code === "auth/wrong-password") msg = "Contraseña incorrecta.";
+      else if (err.code === "auth/invalid-email") msg = "Correo no válido.";
 
       setError(msg);
     } finally {
@@ -77,74 +60,72 @@ export default function Login() {
     }
   };
 
-  console.log("LOGIN SE ESTÁ RENDERIZANDO");
-
   return (
-    <div className="min-h-[80vh] bg-gradient-to-b from-slate-50 to-slate-100 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white/90 backdrop-blur rounded-2xl shadow-md border border-slate-100 p-6">
-        <h1 className="text-xl font-semibold text-slate-900 mb-2">
-          Acceso a panel administrativo
-        </h1>
-        <p className="text-xs text-slate-500 mb-4">
-          Inicia sesión para gestionar los cursos del catálogo público.
-        </p>
+    <div className="min-h-screen bg-gradient-to-b from-pink-100 to-rose-200 flex items-center justify-center px-4">
 
-        <div className="flex gap-2 mb-6 text-xs">
-          <button
-            className={`flex-1 py-2 rounded-full border text-center ${
-              mode === "login"
-                ? "bg-slate-900 text-white border-slate-900"
-                : "border-slate-300 text-slate-600"
-            }`}
-            onClick={() => setMode("login")}
-          >
-            Entrar
-          </button>
-          <button
-            className={`flex-1 py-2 rounded-full border text-center ${
-              mode === "register"
-                ? "bg-slate-900 text-white border-slate-900"
-                : "border-slate-300 text-slate-600"
-            }`}
-            onClick={() => setMode("register")}
-          >
-            Crear cuenta
-          </button>
-          <button
-            className={`flex-1 py-2 rounded-full border text-center ${
-              mode === "reset"
-                ? "bg-slate-900 text-white border-slate-900"
-                : "border-slate-300 text-slate-600"
-            }`}
-            onClick={() => setMode("reset")}
-          >
-            Recuperar
-          </button>
+      <div className="w-full max-w-md bg-white/90 backdrop-blur-xl rounded-3xl shadow-lg border border-pink-200 p-8 relative">
+
+        {/* Icono Kawaii */}
+        <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gradient-to-r from-pink-400 to-rose-400 w-20 h-20 rounded-full shadow flex items-center justify-center">
+          <span className="text-white text-4xl">🐾</span>
         </div>
 
+        <h1 className="text-2xl font-bold text-pink-700 text-center mt-10">
+          Bienvenida a Kitty Code 🐱
+        </h1>
+        <p className="text-xs text-pink-500 text-center mb-6">
+          Acceso seguro para el equipo ✨
+        </p>
+
+        {/* SWITCH ADMIN - TEAM - CLIENT */}
+        <div className="flex gap-2 mb-6 text-xs font-medium">
+
+          <button
+            className={`flex-1 py-2 rounded-full border transition ${
+              mode === "admin"
+                ? "bg-pink-600 text-white border-pink-600 shadow"
+                : "border-pink-300 text-pink-600"
+            }`}
+            onClick={() => setMode("admin")}
+          >
+            Administrador
+          </button>
+
+          <button
+            className={`flex-1 py-2 rounded-full border transition ${
+              mode === "team"
+                ? "bg-pink-600 text-white border-pink-600 shadow"
+                : "border-pink-300 text-pink-600"
+            }`}
+            onClick={() => setMode("team")}
+          >
+            Miembro del equipo
+          </button>
+
+          <button
+            className={`flex-1 py-2 rounded-full border transition ${
+              mode === "client"
+                ? "bg-pink-600 text-white border-pink-600 shadow"
+                : "border-pink-300 text-pink-600"
+            }`}
+            onClick={() => setMode("client")}
+          >
+            Cliente
+          </button>
+
+        </div>
+
+        {/* ERROR */}
         {error && (
-          <p className="mb-4 text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-md px-3 py-2">
+          <p className="mb-4 text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-md px-3 py-2">
             {error}
           </p>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === "register" && (
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Nombre
-              </label>
-              <input
-                name="displayName"
-                value={form.displayName}
-                onChange={onChange}
-                className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm"
-              />
-            </div>
-          )}
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-pink-700 mb-1">
               Correo
             </label>
             <input
@@ -153,51 +134,44 @@ export default function Login() {
               value={form.email}
               onChange={onChange}
               required
-              className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm"
+              className="w-full border border-pink-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-pink-400"
             />
           </div>
 
-          {mode !== "reset" && (
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Contraseña
-              </label>
-              <input
-                type="password"
-                name="password"
-                value={form.password}
-                onChange={onChange}
-                required
-                className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm"
-              />
-            </div>
-          )}
+          <div>
+            <label className="block text-xs font-medium text-pink-700 mb-1">
+              Contraseña
+            </label>
+            <input
+              type="password"
+              name="password"
+              value={form.password}
+              onChange={onChange}
+              required
+              className="w-full border border-pink-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-pink-400"
+            />
+          </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 rounded-md bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-60"
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-semibold shadow hover:opacity-90 transition disabled:opacity-60"
           >
-            {submitting
-              ? "Procesando…"
-              : mode === "login"
-              ? "Entrar"
-              : mode === "register"
-              ? "Crear cuenta"
-              : "Enviar enlace de recuperación"}
+            {submitting ? "Procesando…" : "Entrar"}
           </button>
         </form>
 
+        {/* GOOGLE */}
         <button
           type="button"
           disabled={submitting}
           onClick={handleGoogleLogin}
-          className="w-full py-2.5 rounded-md border border-slate-300 mt-4 flex items-center justify-center gap-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          className="w-full py-3 rounded-xl border border-pink-300 mt-4 flex items-center justify-center gap-2 text-sm text-pink-700 hover:bg-pink-50 transition disabled:opacity-60"
         >
           <img
             src="https://www.svgrepo.com/show/475656/google-color.svg"
             className="w-5 h-5"
-            alt=""
+            alt="Google"
           />
           Iniciar sesión con Google
         </button>
